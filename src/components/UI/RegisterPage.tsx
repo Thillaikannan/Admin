@@ -1,6 +1,8 @@
+// src/components/UI/RegisterPage.tsx
+
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { registerUser } from "../../services/authService";
 import Image from "next/image";
 import goLogo from "../../assets/Black Icon.png";
@@ -15,6 +17,7 @@ import {
 } from "../../store/slices/authSlice";
 import { useRouter } from "next/navigation";
 
+// Define the shape of your form data and file data
 interface FormData {
   agencyName: string;
   businessRegNo: string;
@@ -30,6 +33,7 @@ interface FileData {
   travelInsurance?: File | null;
 }
 
+// Define the steps of your multi-step form
 const steps = [
   { id: 1, name: "Contact Info" },
   { id: 2, name: "Password" },
@@ -52,8 +56,15 @@ export default function RegisterPage() {
   });
   const [currentStep, setCurrentStep] = useState(1);
   const dispatch = useDispatch<AppDispatch>();
-  const { status } = useSelector((state: RootState) => state.auth);
+  const { status, isAuthenticated } = useSelector((state: RootState) => state.auth);
   const router = useRouter();
+
+  // Redirect to homepage if user is already authenticated
+  useEffect(() => {
+    if (isAuthenticated) {
+      router.push("/");
+    }
+  }, [isAuthenticated, router]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -117,9 +128,6 @@ export default function RegisterPage() {
       const response = await registerUser(submissionData);
       dispatch(registerSuccess(response.data));
       localStorage.setItem("registrationData", JSON.stringify(response.data));
-      setTimeout(() => {
-        router.push("/");
-      }, 3000);
     } catch (error: any) {
       dispatch(registerFailure(error.message));
     }
@@ -400,23 +408,23 @@ export default function RegisterPage() {
     <div className="min-h-screen bg-[#00b262] flex flex-col md:flex-row items-center justify-center p-8 font-custom">
       {/* Left Panel - Logo and text */}
       <div className="flex flex-col items-center justify-center text-center text-white p-8 md:p-12 md:w-2/5 font-custom">
-      <div className="relative w-full max-w-[500px] aspect-[5/4] mb-8">
-        <Image
-          src={goLogo}
-          alt="Go Logo"
-          fill
-          style={{ objectFit: "contain" }}
-          priority
-        />
+        <div className="relative w-full max-w-[500px] aspect-[5/4] mb-2">
+          <Image
+            src={goLogo}
+            alt="Go Logo"
+            fill
+            style={{ objectFit: "contain" }}
+            priority
+          />
+        </div>
+        <h2 className="text-2xl md:text-3xl font-bold mb-2 font-custom">
+          Start Your Journey with Us
+        </h2>
+        <p className="text-white/90 max-w-xs text-base font-custom">
+          Join our travel network and manage drivers, vehicles, and trips — all
+          in one place.
+        </p>
       </div>
-      <h2 className="text-2xl md:text-3xl font-bold mb-4 font-custom">
-        Start Your Journey with Us
-      </h2>
-      <p className="text-white/90 max-w-xs text-base font-custom">
-        Join our travel network and manage drivers, vehicles, and trips — all
-        in one place.
-      </p>
-    </div>
 
       {/* Right Panel - Form and Status */}
       <div className="flex-1 flex flex-col justify-center items-center w-full md:w-auto p-4">
